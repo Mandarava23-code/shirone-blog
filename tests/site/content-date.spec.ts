@@ -27,6 +27,29 @@ test.describe("content date semantics", () => {
 		);
 	});
 
+	test("sorts by updated date and falls back to published when missing", () => {
+		const recentlyUpdated = {
+			id: "old-but-updated",
+			data: {
+				published: new Date("2026-01-01T00:00:00Z"),
+				updated: new Date("2026-06-15T00:00:00Z"),
+				updatedAt: new Date("2026-06-15T08:00:00Z"),
+			},
+		};
+		const newlyPublished = {
+			id: "new-but-stale",
+			data: {
+				published: new Date("2026-05-01T00:00:00Z"),
+			},
+		};
+
+		expect(
+			[newlyPublished, recentlyUpdated]
+				.sort(comparePublicationEntries)
+				.map(({ id }) => id),
+		).toEqual(["old-but-updated", "new-but-stale"]);
+	});
+
 	test("sorts same-day posts by their precise publication time, then ID", () => {
 		const earlier = {
 			id: "alpha",

@@ -136,21 +136,25 @@ export function validatePublicationMetadata(
 	}
 }
 
-/** Sorts pinned posts first, then calendar date, exact instant, and finally ID. */
+/**
+ * Sorts pinned entries first, then by update calendar date, exact update
+ * instant, and finally ID. Entries without `updated` fall back to `published`.
+ */
 export function comparePublicationEntries(
 	a: PublicationEntry,
 	b: PublicationEntry,
 ): number {
 	if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
 
-	const calendarDifference =
-		b.data.published.getTime() - a.data.published.getTime();
-	if (calendarDifference !== 0) return calendarDifference;
+	const updatedCalendarDifference =
+		(b.data.updated ?? b.data.published).getTime() -
+		(a.data.updated ?? a.data.published).getTime();
+	if (updatedCalendarDifference !== 0) return updatedCalendarDifference;
 
-	const instantDifference =
-		getPublishedInstant(b.data).getTime() -
-		getPublishedInstant(a.data).getTime();
-	if (instantDifference !== 0) return instantDifference;
+	const updatedInstantDifference =
+		getUpdatedInstant(b.data).getTime() -
+		getUpdatedInstant(a.data).getTime();
+	if (updatedInstantDifference !== 0) return updatedInstantDifference;
 
 	return a.id.localeCompare(b.id);
 }
